@@ -3,7 +3,7 @@ uniform highp float alphaModifier;
 
 const highp float waterlineWave = 0.015;
 const highp float waterlineFrequency = 20.0;
-const highp float waterlineSoftness = 0.03;
+const highp float waterlineSoftness = 0.008;
 const highp float highlightWidth = 0.02;
 const highp float highlightStrength = 0.35;
 

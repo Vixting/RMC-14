@@ -109,6 +109,9 @@ public sealed class RMCWaterOverlayVisualsSystem : EntitySystem
         if (!ent.Comp.InWater || !TryComp(ent, out SpriteComponent? sprite))
             return;
 
+        if (IsResting(ent.Owner))
+            return;
+
         SetWading(ent.Owner, sprite, args.IsMoving);
     }
 
@@ -150,8 +153,9 @@ public sealed class RMCWaterOverlayVisualsSystem : EntitySystem
         ApplySubmersionShader(uid, sprite, bucket, depth);
         AnimateSink(uid, sprite, depth);
 
-        var moving = TryComp(uid, out InputMoverComponent? mover) && mover.HasDirectionalMovement;
-        SetWading(uid, sprite, moving);
+        var resting = IsResting(uid);
+        var moving = !resting && TryComp(uid, out InputMoverComponent? mover) && mover.HasDirectionalMovement;
+        SetWading(uid, sprite, moving || resting);
     }
 
     private int GetBucket(EntityUid uid, SpriteComponent sprite)
@@ -380,12 +384,12 @@ public sealed class RMCWaterOverlayVisualsSystem : EntitySystem
     {
         return depth switch
         {
-            WaterDepth.CoastShallow => 0.4f,
-            WaterDepth.CoastDeep => 0.3f,
-            WaterDepth.Shallow => 0.2f,
-            WaterDepth.Intermediate => 0.12f,
-            WaterDepth.Deep => 0.05f,
-            _ => 0.15f,
+            WaterDepth.CoastShallow => 0.6f,
+            WaterDepth.CoastDeep => 0.5f,
+            WaterDepth.Shallow => 0.4f,
+            WaterDepth.Intermediate => 0.3f,
+            WaterDepth.Deep => 0.2f,
+            _ => 0.3f,
         };
     }
 

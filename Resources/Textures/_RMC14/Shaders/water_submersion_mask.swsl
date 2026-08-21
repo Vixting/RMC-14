@@ -3,7 +3,7 @@ uniform sampler2D mask;
 uniform highp vec4 maskUV;
 uniform highp float spriteRotation;
 const highp float postShadeScale = 1.25;
-const highp float maskSoftness = 0.06;
+const highp float maskSoftness = 0.02;
 
 void fragment()
 {
