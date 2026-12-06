@@ -200,6 +200,7 @@
       - PlaceableSurface
       - ReagentDispenser
       - IVDrip
+      - PlantedFlag
   - type: XenoToggleChargingKnockback
     enabled: false
   - type: XenoToggleChargingStop
