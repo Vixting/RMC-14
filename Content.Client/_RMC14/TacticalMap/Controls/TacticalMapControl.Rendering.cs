@@ -1,5 +1,6 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
+using Content.Client._RMC14.Announce;
 using Content.Shared._RMC14.TacticalMap;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
@@ -18,7 +19,6 @@ public sealed partial class TacticalMapControl
     private const float LabelStackOffset = 9f;
     private const float LabelMinFontSize = 6f;
     private const float LabelFontScale = 6.5f;
-    private const float LabelPadding = 2f;
     private const float LabelClickPadding = 4f;
     private const float PingDuration = 2f;
     private const float PingMinScale = 1f;
@@ -53,16 +53,20 @@ public sealed partial class TacticalMapControl
     private const float TooltipLineSpacing = 2f;
 
     private static readonly Color AreaLabelColor = Color.White;
-    private static readonly Color AreaLabelBackground = Color.Black.WithAlpha(0.5f);
-    private static readonly Color TacticalLabelBackground = Color.FromHex("#0D1A2F").WithAlpha(0.5f);
-    private static readonly Color LabelDragBackground = Color.Black.WithAlpha(0.7f);
+    private static readonly Color LabelShadowColor = Color.Black;
+    private static readonly Vector2[] LabelOutlineDirections =
+    {
+        new(-1, -1), new(0, -1), new(1, -1),
+        new(-1, 0), new(1, 0),
+        new(-1, 1), new(0, 1), new(1, 1),
+    };
     private static readonly Color MortarRangeColor = Color.FromHex("#43B581");
     private static readonly Color GridColor = Color.FromHex("#88C7FA").WithAlpha(0.06f);
     private static readonly Color PingColor = Color.FromHex("#00FFFF");
     private static readonly Color WatchedPingColor = Color.Orange;
-    private static readonly ResPath LabelFontPath = new("/Fonts/NotoSans/NotoSans-Bold.ttf");
+    private const string LabelFont = "Cozette";
 
-    private readonly Dictionary<int, VectorFont> _labelFonts = new();
+    private readonly Dictionary<int, Font> _labelFonts = new();
     private readonly Dictionary<Vector2i, TacticalMapLabelData> _labelBuffer = new();
     private readonly List<Vector2> _pixelBuffer = new();
     private readonly Vector2[] _quad = new Vector2[6];
@@ -475,7 +479,7 @@ public sealed partial class TacticalMapControl
         {
             foreach (var (tile, text) in _areaLabels)
             {
-                DrawLabel(handle, font, text, GetLabelAnchor(tile, false), AreaLabelColor, AreaLabelBackground);
+                DrawLabel(handle, font, text, GetLabelAnchor(tile, false), AreaLabelColor);
             }
         }
 
@@ -489,7 +493,7 @@ public sealed partial class TacticalMapControl
                 continue;
 
             var stacked = showArea && _areaLabels.ContainsKey(tile);
-            DrawLabel(handle, font, label.Text, GetLabelAnchor(tile, stacked), GetLabelColor(label), TacticalLabelBackground);
+            DrawLabel(handle, font, label.Text, GetLabelAnchor(tile, stacked), GetLabelColor(label));
         }
     }
 
@@ -535,18 +539,18 @@ public sealed partial class TacticalMapControl
 
     public void DrawDraggedLabel(DrawingHandleScreen handle, string text, Vector2 pixel, Color color)
     {
-        DrawLabel(handle, GetLabelFont(GetOverlayScale()), text, pixel, color, LabelDragBackground);
+        DrawLabel(handle, GetLabelFont(GetOverlayScale()), text, pixel, color);
     }
 
-    private void DrawLabel(DrawingHandleScreen handle, Font font, string text, Vector2 center, Color color, Color background)
+    private void DrawLabel(DrawingHandleScreen handle, Font font, string text, Vector2 center, Color color)
     {
         var size = handle.GetDimensions(font, text, 1f);
         var position = center - size / 2f;
-        var padding = LabelPadding * GetOverlayScale();
-        if (background.A > 0f)
+        var shadowOffset = MathF.Max(1f, MathF.Round(GetOverlayScale()));
+        var shadowColor = LabelShadowColor.WithAlpha(LabelShadowColor.A * color.A);
+        foreach (var direction in LabelOutlineDirections)
         {
-            handle.DrawRect(UIBox2.FromDimensions(position - new Vector2(padding, padding), size + new Vector2(padding * 2f, padding * 2f)),
-                background);
+            handle.DrawString(font, position + direction * shadowOffset, text, shadowColor);
         }
 
         handle.DrawString(font, position, text, color);
@@ -558,7 +562,7 @@ public sealed partial class TacticalMapControl
         if (_labelFonts.TryGetValue(size, out var font))
             return font;
 
-        font = new VectorFont(_resourceCache.GetResource<FontResource>(LabelFontPath), size);
+        font = RMCAnnouncementText.GetFont(_prototypes, _resourceCache, LabelFont, size);
         _labelFonts[size] = font;
         return font;
     }
@@ -753,7 +757,7 @@ public sealed partial class TacticalMapControl
             return;
 
         var anchor = IndicesToPixelCenter(indices) - new Vector2(0f, GetBlipSize() * 1.5f);
-        DrawLabel(handle, GetLabelFont(GetOverlayScale()), text, anchor, Color.White, LabelDragBackground);
+        DrawLabel(handle, GetLabelFont(GetOverlayScale()), text, anchor, Color.White);
     }
 
     private void DrawBlipTooltip(DrawingHandleScreen handle, TimeSpan time)
