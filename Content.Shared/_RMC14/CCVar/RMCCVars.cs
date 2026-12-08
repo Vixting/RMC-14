@@ -250,6 +250,9 @@ public sealed partial class RMCCVars : CVars
     public static readonly CVarDef<float> RMCTacticalMapBlipSize =
         CVarDef.Create("rmc.tactical_map_blip_size", 0.9f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
+    public static readonly CVarDef<float> RMCTacticalMapLineSize =
+        CVarDef.Create("rmc.tactical_map_line_size", 1f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
     public static readonly CVarDef<float> RMCTacticalMapLineThickness =
         CVarDef.Create("rmc.tactical_map_line_thickness", 2f, CVar.CLIENTONLY | CVar.ARCHIVE);
 

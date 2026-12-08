@@ -136,6 +136,12 @@ public sealed partial class TacticalMapView : Control
             _settings.BlipSize = args.Value;
             UpdateBlipSizeLabel();
         };
+        LineSizeSlider.OnValueChanged += args =>
+        {
+            Map.LineSizeMultiplier = args.Value;
+            _settings.LineSize = args.Value;
+            UpdateLineSizeLabel();
+        };
 
         LoadSettings();
         LoadPreviewRanges();
@@ -152,6 +158,7 @@ public sealed partial class TacticalMapView : Control
         TitleLabel.Text = title.ToUpperInvariant();
         TacticalMapStyle.ApplyTheme(this, theme);
         TacticalMapStyle.StyleSlider(BlipSizeSlider, theme);
+        TacticalMapStyle.StyleSlider(LineSizeSlider, theme);
         UpdateFeedLabel();
         UpdateModeLabel();
     }
@@ -573,6 +580,10 @@ public sealed partial class TacticalMapView : Control
         BlipSizeSlider.SetValueWithoutEvent(Map.BlipSizeMultiplier);
         UpdateBlipSizeLabel();
 
+        Map.LineSizeMultiplier = _settings.LineSize;
+        LineSizeSlider.SetValueWithoutEvent(Map.LineSizeMultiplier);
+        UpdateLineSizeLabel();
+
         Map.DrawThickness = _settings.LineThickness;
         ToolPanel.SetThickness(Map.DrawThickness);
 
@@ -670,6 +681,11 @@ public sealed partial class TacticalMapView : Control
     private void UpdateBlipSizeLabel()
     {
         BlipSizeLabel.Text = Loc.GetString("ui-tactical-map-blip-size-label", ("size", Map.BlipSizeMultiplier.ToString("F1"))).ToUpperInvariant();
+    }
+
+    private void UpdateLineSizeLabel()
+    {
+        LineSizeLabel.Text = Loc.GetString("ui-tactical-map-line-size-label", ("size", Map.LineSizeMultiplier.ToString("F1"))).ToUpperInvariant();
     }
 
     private void UpdateFeedLabel()

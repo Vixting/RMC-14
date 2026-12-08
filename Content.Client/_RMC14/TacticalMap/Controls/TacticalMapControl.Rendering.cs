@@ -234,7 +234,7 @@ public sealed partial class TacticalMapControl
         if (points == null || points.Count == 0)
             return;
 
-        var thickness = stroke.Thickness * GetOverlayScale();
+        var thickness = stroke.Thickness * LineSizeMultiplier * GetOverlayScale();
         var softColor = stroke.Color.WithAlpha(stroke.Color.A * LineSoftEdgeAlpha);
 
         _pixelBuffer.Clear();

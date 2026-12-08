@@ -78,6 +78,9 @@
                                 <controls:TacticalMapLabel Name="BlipSizeLabel" TextStyle="Heading" />
                                 <Slider Name="BlipSizeSlider" MinValue="0.5" MaxValue="3.0" Value="0.9"
                                         HorizontalExpand="True" MinHeight="14" />
+                                <controls:TacticalMapLabel Name="LineSizeLabel" TextStyle="Heading" />
+                                <Slider Name="LineSizeSlider" MinValue="0.5" MaxValue="3.0" Value="1.0"
+                                        HorizontalExpand="True" MinHeight="14" />
                                 <controls:TacticalMapDivider Margin="0 2" />
                                 <controls:TacticalMapButton Name="CrtButton" Text="{Loc ui-tactical-map-crt-button}"
                                                             AlignLeft="True" HorizontalExpand="True" MinHeight="22" />

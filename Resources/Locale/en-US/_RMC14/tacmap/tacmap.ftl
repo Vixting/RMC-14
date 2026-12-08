@@ -45,6 +45,7 @@ ui-tactical-map-labels-mode-area = Area
 ui-tactical-map-labels-mode-tactical = Tactical
 ui-tactical-map-labels-mode-all = All
 ui-tactical-map-blip-size-label = Blip size {$size}x
+ui-tactical-map-line-size-label = Line size {$size}x
 
 ui-tactical-map-tool-pen = Pen
 ui-tactical-map-tool-line = Line

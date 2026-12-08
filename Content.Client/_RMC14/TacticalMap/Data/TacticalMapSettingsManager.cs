@@ -21,6 +21,12 @@ public sealed partial class TacticalMapSettingsManager
         set => _config.SetCVar(RMCCVars.RMCTacticalMapBlipSize, value);
     }
 
+    public float LineSize
+    {
+        get => _config.GetCVar(RMCCVars.RMCTacticalMapLineSize);
+        set => _config.SetCVar(RMCCVars.RMCTacticalMapLineSize, value);
+    }
+
     public float LineThickness
     {
         get => _config.GetCVar(RMCCVars.RMCTacticalMapLineThickness);

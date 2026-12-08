@@ -101,6 +101,7 @@ public sealed partial class TacticalMapControl : Control
     public TacticalMapCanvasDraft? Draft { get; private set; }
 
     public float BlipSizeMultiplier { get; set; } = 0.9f;
+    public float LineSizeMultiplier { get; set; } = 1f;
     public float BlipAlpha { get; set; } = 1f;
     public bool LabelsEnabled { get; set; } = true;
     public TacticalMapLabelMode LabelMode { get; set; } = TacticalMapLabelMode.All;

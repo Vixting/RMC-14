@@ -370,7 +370,7 @@ public sealed class TacticalMapEraserTool : TacticalMapTool
         foreach (var stroke in draft.Strokes)
         {
             // thick strokes are easier to hit
-            var effective = radius + stroke.Thickness * 0.6f / TacticalMapControl.OverlayUnitsPerTile;
+            var effective = radius + stroke.Thickness * map.LineSizeMultiplier * 0.6f / TacticalMapControl.OverlayUnitsPerTile;
             var radiusSquared = effective * effective;
             var points = stroke.Points;
             if (points.Count == 1)
