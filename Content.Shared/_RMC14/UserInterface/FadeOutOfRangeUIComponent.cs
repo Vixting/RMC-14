@@ -3,22 +3,22 @@ using Robust.Shared.GameStates;
 
 namespace Content.Shared._RMC14.UserInterface;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent]
 [Access(typeof(FadeOutOfRangeUISystem))]
 public sealed partial class FadeOutOfRangeUIComponent : Component
 {
-    [DataField, AutoNetworkedField]
+    [DataField]
     public HashSet<Enum>? Keys;
 
-    [DataField, AutoNetworkedField]
+    [DataField]
     public float InteractRange = SharedInteractionSystem.InteractionRange;
 
-    [DataField, AutoNetworkedField]
+    [DataField]
     public float CloseRange = 10;
 
-    [DataField, AutoNetworkedField]
+    [DataField]
     public float FadedOpacity = 0.4f;
 
-    [DataField, AutoNetworkedField]
+    [DataField]
     public TimeSpan FadeTime = TimeSpan.FromSeconds(0.15);
 }

@@ -1,3 +1,4 @@
+using Content.Shared.ActionBlocker;
 using Content.Shared.Ghost;
 using Content.Shared.Interaction;
 
@@ -5,6 +6,7 @@ namespace Content.Shared._RMC14.UserInterface;
 
 public sealed partial class FadeOutOfRangeUISystem : EntitySystem
 {
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
@@ -15,6 +17,8 @@ public sealed partial class FadeOutOfRangeUISystem : EntitySystem
 
     public override void Initialize()
     {
+        base.Initialize();
+
         _fadeQuery = GetEntityQuery<FadeOutOfRangeUIComponent>();
         _ghostQuery = GetEntityQuery<GhostComponent>();
         _ignoreUIRangeQuery = GetEntityQuery<IgnoreUIRangeComponent>();
@@ -25,14 +29,10 @@ public sealed partial class FadeOutOfRangeUISystem : EntitySystem
 
     private void OnMessageAttempt(Entity<FadeOutOfRangeUIComponent> ent, ref BoundUserInterfaceMessageAttempt args)
     {
-        if (args.Cancelled ||
-            !AppliesTo(ent.Comp, args.UiKey) ||
-            _ghostQuery.HasComp(args.Actor))
-        {
+        if (args.Cancelled || !AppliesTo(ent.Comp, args.UiKey))
             return;
-        }
 
-        if (!IsInInteractRange(args.Actor, ent))
+        if (ShouldFade(args.Actor, ent))
             args.Cancel();
     }
 
@@ -46,12 +46,17 @@ public sealed partial class FadeOutOfRangeUISystem : EntitySystem
         return _fadeQuery.TryComp(uiEnt, out var fade) && AppliesTo(fade, key);
     }
 
-    public bool IsInInteractRange(EntityUid user, Entity<FadeOutOfRangeUIComponent> ent)
+    public bool ShouldFade(EntityUid user, Entity<FadeOutOfRangeUIComponent> ent)
     {
-        if (user == ent.Owner || _ignoreUIRangeQuery.HasComp(user))
-            return true;
+        if (_ghostQuery.HasComp(user))
+            return false;
 
-        if (_transformQuery.TryComp(ent, out var xform) && xform.ParentUid == user)
+        return !IsInInteractRange(user, ent) || !_actionBlocker.CanInteract(user, ent.Owner);
+    }
+
+    private bool IsInInteractRange(EntityUid user, Entity<FadeOutOfRangeUIComponent> ent)
+    {
+        if (BypassesRange(user, ent))
             return true;
 
         return _interaction.InRangeAndAccessible(user, ent.Owner, ent.Comp.InteractRange);
@@ -64,7 +69,16 @@ public sealed partial class FadeOutOfRangeUISystem : EntitySystem
             return false;
 
         inRange = fade.CloseRange <= 0 ||
+                  BypassesRange(actor, uiEnt) ||
                   _transform.InRange(uiEnt, (actor.Owner, actor.Comp), fade.CloseRange);
         return true;
+    }
+
+    private bool BypassesRange(EntityUid user, EntityUid uiEnt)
+    {
+        if (user == uiEnt || _ignoreUIRangeQuery.HasComp(user))
+            return true;
+
+        return _transformQuery.TryComp(uiEnt, out var xform) && xform.ParentUid == user;
     }
 }

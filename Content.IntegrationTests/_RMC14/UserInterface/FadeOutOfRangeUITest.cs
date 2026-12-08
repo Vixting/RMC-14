@@ -188,7 +188,7 @@ public sealed class FadeOutOfRangeUITest : InteractionTest
             var target = STarget!.Value;
             var message = new TransferAmountSetValueMessage(FixedPoint2.New(5));
             var attempt = new BoundUserInterfaceMessageAttempt(SPlayer, target, TransferAmountUiKey.Key, message);
-            SEntMan.EventBus.RaiseLocalEvent(target, attempt);
+            SEntMan.EventBus.RaiseLocalEvent(target, ref attempt);
             cancelled = attempt.Cancelled;
         });
 

@@ -1,7 +1,5 @@
 using Content.Client.UserInterface.Controls;
 using Content.Shared._RMC14.UserInterface;
-using Content.Shared.ActionBlocker;
-using Content.Shared.Ghost;
 using Robust.Client.Player;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.CustomControls;
@@ -10,7 +8,6 @@ namespace Content.Client._RMC14.UserInterface;
 
 public sealed partial class FadeOutOfRangeUIWindowSystem : EntitySystem
 {
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private FadeOutOfRangeUISystem _fadeOutOfRangeUI = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IUserInterfaceManager _ui = default!;
@@ -22,8 +19,18 @@ public sealed partial class FadeOutOfRangeUIWindowSystem : EntitySystem
     private readonly List<BoundUserInterface> _toRemove = new();
     private bool _recording;
 
+    private EntityQuery<FadeOutOfRangeUIComponent> _fadeQuery;
+    private EntityQuery<UserInterfaceComponent> _uiQuery;
+    private EntityQuery<UserInterfaceUserComponent> _uiUserQuery;
+
     public override void Initialize()
     {
+        base.Initialize();
+
+        _fadeQuery = GetEntityQuery<FadeOutOfRangeUIComponent>();
+        _uiQuery = GetEntityQuery<UserInterfaceComponent>();
+        _uiUserQuery = GetEntityQuery<UserInterfaceUserComponent>();
+
         UpdatesAfter.Add(typeof(SharedUserInterfaceSystem));
         _ui.WindowRoot.OnChildAdded += OnWindowAdded;
     }
@@ -124,7 +131,7 @@ public sealed partial class FadeOutOfRangeUIWindowSystem : EntitySystem
         var player = _player.LocalEntity;
         foreach (var (bui, fading) in _fading)
         {
-            if (!IsStillOpen(bui) || !TryComp(bui.Owner, out FadeOutOfRangeUIComponent? fade))
+            if (!IsStillOpen(bui) || !_fadeQuery.TryComp(bui.Owner, out var fade))
             {
                 _toRemove.Add(bui);
                 continue;
@@ -132,7 +139,7 @@ public sealed partial class FadeOutOfRangeUIWindowSystem : EntitySystem
 
             RemoveClosedFollowUps(fading);
 
-            var faded = player != null && ShouldFade(player.Value, (bui.Owner, fade));
+            var faded = player != null && _fadeOutOfRangeUI.ShouldFade(player.Value, (bui.Owner, fade));
             var target = faded ? fade.FadedOpacity : 1f;
             if (fading.Opacity != target)
             {
@@ -164,30 +171,21 @@ public sealed partial class FadeOutOfRangeUIWindowSystem : EntitySystem
         _toRemove.Clear();
     }
 
-    private bool ShouldFade(EntityUid player, Entity<FadeOutOfRangeUIComponent> ent)
-    {
-        if (HasComp<GhostComponent>(player))
-            return false;
-
-        return !_fadeOutOfRangeUI.IsInInteractRange(player, ent) ||
-               !_actionBlocker.CanInteract(player, ent.Owner);
-    }
-
     private bool IsStillOpen(BoundUserInterface bui)
     {
-        return TryComp(bui.Owner, out UserInterfaceComponent? ui) &&
+        return _uiQuery.TryComp(bui.Owner, out var ui) &&
                ui.ClientOpenInterfaces.TryGetValue(bui.UiKey, out var current) &&
                current == bui;
     }
 
     private void CollectOpenUIs(EntityUid player, ICollection<BoundUserInterface> into)
     {
-        if (!TryComp(player, out UserInterfaceUserComponent? user))
+        if (!_uiUserQuery.TryComp(player, out var user))
             return;
 
         foreach (var (uiEnt, keys) in user.OpenInterfaces)
         {
-            if (!TryComp(uiEnt, out UserInterfaceComponent? ui))
+            if (!_uiQuery.TryComp(uiEnt, out var ui))
                 continue;
 
             foreach (var key in keys)
