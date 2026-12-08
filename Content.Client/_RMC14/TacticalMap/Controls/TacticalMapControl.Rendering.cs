@@ -55,7 +55,7 @@ public sealed partial class TacticalMapControl
     private static readonly Color AreaLabelColor = Color.White;
     private static readonly Color LabelOutlineColor = Color.Black;
     private static readonly Color LabelDarkTextOutlineColor = Color.White;
-    private const float LabelDarkTextLuminance = 0.25f;
+    private const float LabelDarkTextLuminance = 0.1f;
     private static readonly Color MortarRangeColor = Color.FromHex("#43B581");
     private static readonly Color GridColor = Color.FromHex("#88C7FA").WithAlpha(0.06f);
     private static readonly Color PingColor = Color.FromHex("#00FFFF");
