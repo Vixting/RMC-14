@@ -100,6 +100,7 @@
         - MachineLayer
         hard: false
   - type: AutodocConsole
+  - type: FadeOutOfRangeUI
   - type: UserInterface
     interfaces:
       enum.AutodocUIKey.Key:

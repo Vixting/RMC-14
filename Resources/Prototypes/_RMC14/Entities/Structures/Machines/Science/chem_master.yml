@@ -90,6 +90,7 @@
     blacklist:
       components:
       - Xeno
+  - type: FadeOutOfRangeUI
   - type: UserInterface
     interfaces:
       enum.RMCChemMasterUI.Key:

@@ -80,6 +80,7 @@
   - type: ActivatableUIRequiresAccess
   - type: AccessReader
     access: [ [ "CMAccessRequisitions" ] ]
+  - type: FadeOutOfRangeUI
   - type: UserInterface
     interfaces:
       enum.RequisitionsUIKey.Key:
@@ -157,6 +158,7 @@
   - type: ActivatableUIRequiresAccess
   - type: AccessReader
     access: [ [ "CMAccessRequisitions" ] ]
+  - type: FadeOutOfRangeUI
   - type: UserInterface
     interfaces:
       enum.RMCCryoRecoveryUiKey.Key:

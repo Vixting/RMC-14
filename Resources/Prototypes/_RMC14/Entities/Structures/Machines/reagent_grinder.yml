@@ -5,6 +5,7 @@
   description: ""
   suffix: ""
   components:
+  - type: FadeOutOfRangeUI
   - type: Sprite
     sprite: _RMC14/Structures/Machines/juicer.rsi
     drawdepth: SmallObjects

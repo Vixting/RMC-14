@@ -208,6 +208,7 @@
     showsLogs: true
   - type: ActivatableUI
     key: enum.ARESExternalTerminalUIKey.Key
+  - type: FadeOutOfRangeUI
   - type: UserInterface
     interfaces:
       enum.ARESExternalTerminalUIKey.Key:

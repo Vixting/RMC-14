@@ -20,6 +20,8 @@ public partial class RMCPopOutWindow : DefaultWindow
 
     private OSWindow? _popOutWindow;
 
+    public Control? PoppedOutContents { get; private set; }
+
     public RMCPopOutWindow()
     {
         RobustXamlLoader.Load(this);
@@ -61,6 +63,7 @@ public partial class RMCPopOutWindow : DefaultWindow
         var panel = new PanelContainer();
         panel.PanelOverride = new StyleBoxFlat(Color.FromHex("#25252A"));
         panel.AddChild(Control);
+        PoppedOutContents = panel;
 
         _popOutWindow.AddChild(panel);
         _popOutWindow.Show();

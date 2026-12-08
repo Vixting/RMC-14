@@ -57,6 +57,10 @@
   - type: ActivatableUIRequiresAccess
   - type: AccessReader
     access: [ [ "RMCAccessSeniorCommand" ] ]
+  - type: FadeOutOfRangeUI
+    keys:
+    - enum.MarineCommunicationsComputerUI.Key
+    - enum.OverwatchConsoleUI.Key
   - type: UserInterface
     interfaces:
       enum.GroundsideOperationsConsoleUi.Key:
@@ -126,6 +130,9 @@
   - type: ActivatableUIRequiresAccess
   - type: AccessReader
     access: [ [ "RMCAccessCommand" ] ]
+  - type: FadeOutOfRangeUI
+    keys:
+    - enum.OverwatchConsoleUI.Key
   - type: UserInterface
     interfaces:
       enum.OverwatchConsoleUI.Key:
@@ -330,6 +337,7 @@
   - type: InteractionOutline
   - type: ActivatableUI
     key: enum.EvacuationComputerUi.Key
+  - type: FadeOutOfRangeUI
   - type: UserInterface
     interfaces:
       enum.EvacuationComputerUi.Key:
@@ -375,6 +383,7 @@
   - type: InteractionOutline
   - type: ActivatableUI
     key: enum.LifeboatComputerUi.Key
+  - type: FadeOutOfRangeUI
   - type: UserInterface
     interfaces:
       enum.LifeboatComputerUi.Key:

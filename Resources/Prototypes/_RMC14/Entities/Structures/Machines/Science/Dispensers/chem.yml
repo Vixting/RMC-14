@@ -61,6 +61,7 @@
       chemical_dispenser_slot: !type:ContainerSlot
       machine_board: !type:Container
       machine_parts: !type:Container
+  - type: FadeOutOfRangeUI
   - type: UserInterface
     interfaces:
       enum.RMCChemicalDispenserUi.Key:

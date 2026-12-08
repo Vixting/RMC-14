@@ -10,6 +10,8 @@
   - type: Item
     size: Large
   - type: Clickable
+  - type: FadeOutOfRangeUI
+    closeRange: 5
   - type: UserInterface
     interfaces:
       enum.CMAutomatedVendorUI.Key:

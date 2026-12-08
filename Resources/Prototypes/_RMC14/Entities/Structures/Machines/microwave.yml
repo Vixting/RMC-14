@@ -2,6 +2,7 @@
   parent: KitchenMicrowave
   id: CMMicrowave
   components:
+  - type: FadeOutOfRangeUI
   - type: Microwave
     maxItemSize: Huge
   - type: Transform

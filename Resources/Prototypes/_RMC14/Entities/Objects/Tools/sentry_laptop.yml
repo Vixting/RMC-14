@@ -36,6 +36,8 @@
           Closed: { state: sentrycomp_cl }
           Open: { state: sentrycomp_op }
           Active: { state: sentrycomp_on }
+  - type: FadeOutOfRangeUI
+    closeRange: 5
   - type: UserInterface
     interfaces:
       enum.SentryLaptopUiKey.Key:

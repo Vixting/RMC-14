@@ -347,6 +347,7 @@
   - type: ActivatableUIRequiresPower
   - type: Clickable
   - type: InteractionOutline
+  - type: FadeOutOfRangeUI
   - type: UserInterface
     interfaces:
       enum.OrbitalCannonComputerUI.Key:

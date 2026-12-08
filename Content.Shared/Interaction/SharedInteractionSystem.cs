@@ -4,6 +4,7 @@ using Content.Shared._RMC14.CombatMode;
 using Content.Shared._RMC14.Ghost;
 using Content.Shared._RMC14.Movement;
 using Content.Shared._RMC14.Storage;
+using Content.Shared._RMC14.UserInterface;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Administration.Logs;
 using Content.Shared.CCVar;
@@ -100,6 +101,7 @@ namespace Content.Shared.Interaction
 
         public delegate bool Ignored(EntityUid entity);
 
+        [Dependency] private FadeOutOfRangeUISystem _fadeOutOfRangeUI = default!;
         [Dependency] private SharedRMCLagCompensationSystem _rmcLagCompensation = default!;
         [Dependency] private INetManager _net = default!;
 
@@ -185,7 +187,9 @@ namespace Content.Shared.Interaction
             var range = _ui.GetUiRange(ev.Target, ev.UiKey);
 
             // As long as range>0, the UI frame updates should have auto-closed the UI if it is out of range.
-            DebugTools.Assert(range <= 0 || UiRangeCheck(ev.Actor, ev.Target, range));
+            // RMC14
+            DebugTools.Assert(range <= 0 || _fadeOutOfRangeUI.AppliesTo(ev.Target, ev.UiKey) || UiRangeCheck(ev.Actor, ev.Target, range));
+            // RMC14
 
             if (range <= 0 && !IsAccessible(ev.Actor, ev.Target))
             {
@@ -1500,6 +1504,14 @@ namespace Content.Shared.Interaction
         {
             if (ev.Result == BoundUserInterfaceRangeResult.Fail)
                 return;
+
+            // RMC14
+            if (_fadeOutOfRangeUI.TryCheckCloseRange(ev.Target, ev.UiKey, ev.Actor, out var inCloseRange))
+            {
+                ev.Result = inCloseRange ? BoundUserInterfaceRangeResult.Pass : BoundUserInterfaceRangeResult.Fail;
+                return;
+            }
+            // RMC14
 
             ev.Result = UiRangeCheck(ev.Actor!, ev.Target, ev.Data.InteractionRange)
                     ? BoundUserInterfaceRangeResult.Pass

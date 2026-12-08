@@ -21,6 +21,7 @@
   - type: InteractionOutline
   - type: ActivatableUI
     key: enum.SupplyDropComputerUi.Key
+  - type: FadeOutOfRangeUI
   - type: UserInterface
     interfaces:
       enum.SupplyDropComputerUi.Key:

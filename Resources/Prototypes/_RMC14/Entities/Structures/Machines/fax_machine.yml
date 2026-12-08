@@ -4,6 +4,7 @@
   name: fax machine
   description: Liaison's best and only friend.
   components:
+  - type: FadeOutOfRangeUI
   - type: ApcPowerReceiver
     powerLoad: 250
     needsPower: true

@@ -99,6 +99,7 @@
     - RMCBaseEngineeringAccess
   - type: ActivatableUI
     key: enum.IdModificationConsoleUIKey.Key
+  - type: FadeOutOfRangeUI
   - type: UserInterface
     interfaces:
       enum.IdModificationConsoleUIKey.Key:

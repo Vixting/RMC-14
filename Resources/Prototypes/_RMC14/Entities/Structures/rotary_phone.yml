@@ -20,6 +20,8 @@
       rmc_rotary_phone_telephone: !type:ContainerSlot
   - type: ActivatableUI
     key: enum.RMCTelephoneUiKey.Key
+  - type: FadeOutOfRangeUI
+    closeRange: 5
   - type: UserInterface
     interfaces:
       enum.RMCTelephoneUiKey.Key:

@@ -68,6 +68,7 @@
   - type: ActivatableUI
     key: enum.LatheUiKey.Key
   - type: ActivatableUIRequiresPower
+  - type: FadeOutOfRangeUI
   - type: UserInterface
     interfaces:
       enum.LatheUiKey.Key:

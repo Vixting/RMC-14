@@ -4,6 +4,9 @@
   name: booze dispenser
   description: A technological marvel, supposedly able to mix just the mixture you'd like to drink the moment you ask for one.
   components:
+  - type: FadeOutOfRangeUI
+    keys:
+    - enum.ReagentDispenserUiKey.Key
   - type: Sprite
     sprite: _RMC14/Structures/Machines/Science/small_dispensers.rsi
     state: booze_dispenser

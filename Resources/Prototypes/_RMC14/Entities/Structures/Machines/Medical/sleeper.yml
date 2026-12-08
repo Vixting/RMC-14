@@ -105,6 +105,7 @@
         - MachineLayer
         hard: false
   - type: SleeperConsole
+  - type: FadeOutOfRangeUI
   - type: UserInterface
     interfaces:
       enum.SleeperUIKey.Key:

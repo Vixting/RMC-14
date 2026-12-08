@@ -78,6 +78,7 @@
       - Xeno
   - type: ActivatableUI
     key: enum.IntercomUiKey.Key
+  - type: FadeOutOfRangeUI
   - type: UserInterface
     interfaces:
       enum.IntercomUiKey.Key:
