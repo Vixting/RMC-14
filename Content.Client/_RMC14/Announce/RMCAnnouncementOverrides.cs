@@ -18,7 +18,9 @@ public readonly record struct RMCAnnouncementOverride(
     Color? PortraitBackgroundColor = null,
     Color? PortraitBorderColor = null,
     Color? CrtGlowColor = null,
-    Color? SpeakerColor = null)
+    Color? SpeakerColor = null,
+    bool? TextOutline = null,
+    Color? OutlineColor = null)
 {
     public bool IsEmpty => this == default;
 
@@ -45,7 +47,9 @@ public readonly record struct RMCAnnouncementOverride(
             PortraitBackgroundColor ?? fallback.PortraitBackgroundColor,
             PortraitBorderColor ?? fallback.PortraitBorderColor,
             CrtGlowColor ?? fallback.CrtGlowColor,
-            SpeakerColor ?? fallback.SpeakerColor);
+            SpeakerColor ?? fallback.SpeakerColor,
+            TextOutline ?? fallback.TextOutline,
+            OutlineColor ?? fallback.OutlineColor);
     }
 }
 
@@ -102,7 +106,9 @@ public static class RMCAnnouncementOverrides
                 GetColor(fields, "portraitBackground"),
                 GetColor(fields, "portraitBorder"),
                 GetColor(fields, "glow"),
-                GetColor(fields, "speaker"));
+                GetColor(fields, "speaker"),
+                GetBool(fields, "outline"),
+                GetColor(fields, "outlineColor"));
 
             if (!parsed.IsEmpty)
                 overrides[id] = parsed;
@@ -145,6 +151,8 @@ public static class RMCAnnouncementOverrides
             AddColor(fields, "portraitBorder", value.PortraitBorderColor);
             AddColor(fields, "glow", value.CrtGlowColor);
             AddColor(fields, "speaker", value.SpeakerColor);
+            AddBool(fields, "outline", value.TextOutline);
+            AddColor(fields, "outlineColor", value.OutlineColor);
 
             builder.Append(string.Join(',', fields));
         }

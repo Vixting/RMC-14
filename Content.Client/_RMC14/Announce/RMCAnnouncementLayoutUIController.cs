@@ -176,10 +176,12 @@ public sealed partial class RMCAnnouncementLayoutUIController : UIController, IO
         window.ShowTitleCheckBox.OnToggled += args => Change(Target with { ShowTitle = args.Pressed });
         window.ShowPortraitCheckBox.OnToggled += args => Change(Target with { ShowPortrait = args.Pressed });
         window.ShowAnnouncementCheckBox.OnToggled += args => Change(Target with { Show = args.Pressed });
+        window.TextOutlineCheckBox.OnToggled += args => Change(Target with { TextOutline = args.Pressed });
 
         BindColor(window.BodyColorInput, window.BodyColorPicker, color => Target with { TextColor = color });
         BindColor(window.TitleColorInput, window.TitleColorPicker, color => Target with { TitleColor = color });
         BindColor(window.SpeakerColorInput, window.SpeakerColorPicker, color => Target with { SpeakerColor = color });
+        BindColor(window.OutlineColorInput, window.OutlineColorPicker, color => Target with { OutlineColor = color });
         BindColor(window.SpriteBoxColorInput, window.SpriteBoxColorPicker, color => Target with { PortraitBackgroundColor = color });
         BindColor(window.SpriteBoxBorderColorInput, window.SpriteBoxBorderColorPicker, color => Target with { PortraitBorderColor = color });
         BindColor(window.CRTGlowColorInput, window.CRTGlowColorPicker, color => Target with { CrtGlowColor = color });
@@ -318,6 +320,7 @@ public sealed partial class RMCAnnouncementLayoutUIController : UIController, IO
         _window.ShowPortraitCheckBox.Disabled = !hasPortrait;
         _window.ShowPortraitCheckBox.Pressed = hasPortrait && (effective.ShowPortrait ?? true);
         _window.ShowAnnouncementCheckBox.Pressed = effective.Show ?? true;
+        _window.TextOutlineCheckBox.Pressed = effective.TextOutline ?? true;
 
         var showCrt = _editGlobal || preset.Crt != null;
         var showBackground = _editGlobal || preset.BackgroundColor != null;
@@ -331,6 +334,7 @@ public sealed partial class RMCAnnouncementLayoutUIController : UIController, IO
         SetColor(_window.BodyColorInput, _window.BodyColorPicker, target.TextColor, effective.TextColor ?? preset.TextColor ?? accent);
         SetColor(_window.TitleColorInput, _window.TitleColorPicker, target.TitleColor, effective.TitleColor ?? accent);
         SetColor(_window.SpeakerColorInput, _window.SpeakerColorPicker, target.SpeakerColor, effective.SpeakerColor ?? RMCAnnouncementCard.GetDefaultSpeakerColor(accent));
+        SetColor(_window.OutlineColorInput, _window.OutlineColorPicker, target.OutlineColor, effective.OutlineColor ?? preset.ShadowColor ?? RMCAnnouncementTextLabel.DefaultShadowColor);
         SetColor(_window.SpriteBoxColorInput, _window.SpriteBoxColorPicker, target.PortraitBackgroundColor, effective.PortraitBackgroundColor ?? preset.PortraitBackgroundColor);
         SetColor(_window.SpriteBoxBorderColorInput, _window.SpriteBoxBorderColorPicker, target.PortraitBorderColor, effective.PortraitBorderColor ?? accent);
         SetColor(_window.CRTGlowColorInput, _window.CRTGlowColorPicker, target.CrtGlowColor, effective.CrtGlowColor ?? accent);

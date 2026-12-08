@@ -53,13 +53,9 @@ public sealed partial class TacticalMapControl
     private const float TooltipLineSpacing = 2f;
 
     private static readonly Color AreaLabelColor = Color.White;
-    private static readonly Color LabelShadowColor = Color.Black;
-    private static readonly Vector2[] LabelOutlineDirections =
-    {
-        new(-1, -1), new(0, -1), new(1, -1),
-        new(-1, 0), new(1, 0),
-        new(-1, 1), new(0, 1), new(1, 1),
-    };
+    private static readonly Color LabelOutlineColor = Color.Black;
+    private static readonly Color LabelDarkTextOutlineColor = Color.White;
+    private const float LabelDarkTextLuminance = 0.25f;
     private static readonly Color MortarRangeColor = Color.FromHex("#43B581");
     private static readonly Color GridColor = Color.FromHex("#88C7FA").WithAlpha(0.06f);
     private static readonly Color PingColor = Color.FromHex("#00FFFF");
@@ -545,15 +541,18 @@ public sealed partial class TacticalMapControl
     private void DrawLabel(DrawingHandleScreen handle, Font font, string text, Vector2 center, Color color)
     {
         var size = handle.GetDimensions(font, text, 1f);
-        var position = center - size / 2f;
-        var shadowOffset = MathF.Max(1f, MathF.Round(GetOverlayScale()));
-        var shadowColor = LabelShadowColor.WithAlpha(LabelShadowColor.A * color.A);
-        foreach (var direction in LabelOutlineDirections)
-        {
-            handle.DrawString(font, position + direction * shadowOffset, text, shadowColor);
-        }
+        var position = (center - size / 2f).Rounded();
+        var fontSize = (int) MathF.Round(GetLabelFontSize(GetOverlayScale()));
+        var thickness = RMCAnnouncementTextLabel.GetOutlineThickness(1, fontSize);
+        var outlineColor = GetLabelOutlineColor(color);
+        var outline = new TextOutline(thickness, outlineColor.WithAlpha(outlineColor.A * color.A));
+        handle.DrawString(font, position, text, 1f, color, outline);
+    }
 
-        handle.DrawString(font, position, text, color);
+    private static Color GetLabelOutlineColor(Color text)
+    {
+        var luminance = 0.299f * text.R + 0.587f * text.G + 0.114f * text.B;
+        return luminance < LabelDarkTextLuminance ? LabelDarkTextOutlineColor : LabelOutlineColor;
     }
 
     private Font GetLabelFont(float overlay)

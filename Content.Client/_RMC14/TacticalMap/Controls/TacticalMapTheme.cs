@@ -57,8 +57,8 @@ public sealed record TacticalMapTheme(
         Danger: Color.FromHex("#D9534F"),
         Good: Color.FromHex("#67D692"),
         Warning: Color.FromHex("#E0A84A"),
-        FontPath: "/Fonts/RobotoMono/RobotoMono-Regular.ttf",
-        BoldFontPath: "/Fonts/RobotoMono/RobotoMono-Bold.ttf");
+        FontPath: "/Fonts/Cozette/CozetteVector.ttf",
+        BoldFontPath: "/Fonts/Cozette/CozetteVectorBold.ttf");
 
     public static readonly TacticalMapTheme Xeno = new(
         Background: Color.FromHex("#121318"),
@@ -77,8 +77,8 @@ public sealed record TacticalMapTheme(
         Danger: Color.FromHex("#C9433F"),
         Good: Color.FromHex("#7BC96F"),
         Warning: Color.FromHex("#D9A441"),
-        FontPath: "/Fonts/NotoSans/NotoSans-Regular.ttf",
-        BoldFontPath: "/Fonts/NotoSans/NotoSans-Bold.ttf");
+        FontPath: "/Fonts/Cozette/CozetteVector.ttf",
+        BoldFontPath: "/Fonts/Cozette/CozetteVectorBold.ttf");
 }
 
 public static class TacticalMapStyle
@@ -106,6 +106,36 @@ public static class TacticalMapStyle
         font = IoCManager.Resolve<IResourceCache>().GetFont(path, size);
         Fonts[(path, size)] = font;
         return font;
+    }
+
+    public static Stylesheet FontStylesheet<T>(TacticalMapTheme theme, TacticalMapTextStyle style = TacticalMapTextStyle.Normal) where T : Control
+    {
+        return new Stylesheet(new[]
+        {
+            new StyleRule(
+                new SelectorElement(typeof(T), null, null, null),
+                new[] { new StyleProperty("font", Font(theme, style)) }),
+        });
+    }
+
+    public static void StyleLineEdit(LineEdit edit, TacticalMapTheme theme)
+    {
+        edit.StyleBoxOverride = Box(theme.Surface, theme.Border, padding: 4);
+        edit.Stylesheet = new Stylesheet(new[]
+        {
+            new StyleRule(
+                new SelectorElement(typeof(LineEdit), null, null, null),
+                new[]
+                {
+                    new StyleProperty("font", Font(theme)),
+                    new StyleProperty("font-color", theme.Text),
+                    new StyleProperty(LineEdit.StylePropertyCursorColor, theme.Text),
+                    new StyleProperty(LineEdit.StylePropertySelectionColor, theme.Text.WithAlpha(0.25f)),
+                }),
+            new StyleRule(
+                new SelectorElement(typeof(LineEdit), null, null, new[] { LineEdit.StylePseudoClassPlaceholder }),
+                new[] { new StyleProperty("font-color", theme.TextMuted) }),
+        });
     }
 
     public static Color TextColor(TacticalMapTheme theme, TacticalMapTextStyle style)

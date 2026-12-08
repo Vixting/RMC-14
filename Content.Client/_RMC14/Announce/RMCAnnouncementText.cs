@@ -2,12 +2,9 @@ using System.Text;
 using Content.Shared._RMC14.Announce;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
-using Robust.Client.UserInterface;
-using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.RichText;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
-using Robust.Shared.Utility;
 
 namespace Content.Client._RMC14.Announce;
 
@@ -117,36 +114,6 @@ public static class RMCAnnouncementText
         return new string(characters);
     }
 
-    public static FormattedMessage Build(string text, Color color)
-    {
-        return Build(new[] { (text, color) });
-    }
-
-    public static FormattedMessage Build(IReadOnlyList<(string Text, Color Color)> segments)
-    {
-        var message = new FormattedMessage();
-        foreach (var (text, color) in segments)
-        {
-            if (text.Length == 0)
-                continue;
-
-            message.PushColor(color);
-            var lines = text.Split('\n');
-            for (var i = 0; i < lines.Length; i++)
-            {
-                if (i > 0)
-                    message.PushNewline();
-
-                if (lines[i].Length > 0)
-                    message.AddText(lines[i]);
-            }
-
-            message.Pop();
-        }
-
-        return message;
-    }
-
     public static Font GetFont(IPrototypeManager prototype, IResourceCache resourceCache, string fontId, int size)
     {
         if (!prototype.TryIndex<FontPrototype>(fontId, out var font))
@@ -212,21 +179,5 @@ public static class RMCAnnouncementText
         }
 
         return lines;
-    }
-
-    public static void SetFont(
-        RichTextLabel label,
-        IPrototypeManager prototype,
-        IResourceCache resourceCache,
-        string fontId,
-        int size)
-    {
-        var vectorFont = GetFont(prototype, resourceCache, fontId, size);
-        label.Stylesheet = new Stylesheet(new[]
-        {
-            new StyleRule(
-                new SelectorElement(typeof(RichTextLabel), null, null, null),
-                new[] { new StyleProperty("font", vectorFont) }),
-        });
     }
 }

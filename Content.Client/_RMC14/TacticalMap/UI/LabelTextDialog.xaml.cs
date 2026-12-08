@@ -43,7 +43,7 @@ public sealed partial class LabelTextDialog : DefaultWindow
         TextEdit.Text = existingText;
         TextEdit.Editable = true;
         TextEdit.CanKeyboardFocus = true;
-        TextEdit.StyleBoxOverride = TacticalMapStyle.Box(theme.Surface, theme.Border, padding: 4);
+        TacticalMapStyle.StyleLineEdit(TextEdit, theme);
         DeleteButton.Visible = edit;
         TacticalMapStyle.ApplyTheme(this, theme);
         _needsFocus = true;

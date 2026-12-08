@@ -339,7 +339,11 @@ public sealed partial class TacticalMapView : Control
                     TextStyle = TacticalMapTextStyle.Heading,
                 });
 
-                var label = new RichTextLabel { HorizontalExpand = true };
+                var label = new RichTextLabel
+                {
+                    HorizontalExpand = true,
+                    Stylesheet = TacticalMapStyle.FontStylesheet<RichTextLabel>(_theme),
+                };
                 label.SetMessage(
                     FormattedMessage.FromUnformatted(empty ? Loc.GetString("rmc-squad-info-none") : text),
                     defaultColor: empty ? _theme.TextMuted : _theme.Text);

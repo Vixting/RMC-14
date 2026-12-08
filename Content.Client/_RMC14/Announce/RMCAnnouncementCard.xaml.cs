@@ -29,6 +29,7 @@ public sealed partial class RMCAnnouncementCard : Control, IRMCAnnouncementView
     private Color _textColor;
     private Color _titleColor;
     private Color _shadowColor;
+    private bool _outlined;
     private string? _title;
     private float _pulse;
     private bool _centered;
@@ -53,8 +54,13 @@ public sealed partial class RMCAnnouncementCard : Control, IRMCAnnouncementView
 
         _textColor = settings.TextColor ?? preset.TextColor ?? display.Accent;
         _titleColor = settings.TitleColor ?? display.Accent;
-        _shadowColor = preset.ShadowColor ?? RMCAnnouncementTextLabel.DefaultShadowColor;
+        _shadowColor = settings.OutlineColor ?? preset.ShadowColor ?? RMCAnnouncementTextLabel.DefaultShadowColor;
+        _outlined = settings.TextOutline ?? true;
         _pulse = 0;
+
+        TitleLabel.Outlined = _outlined;
+        BodyLabel.Outlined = _outlined;
+        SpeakerLabel.Outlined = _outlined;
 
         Background.Modulate = Color.White;
         TextColumn.Modulate = Color.White;
@@ -86,7 +92,7 @@ public sealed partial class RMCAnnouncementCard : Control, IRMCAnnouncementView
         if (_title != null)
         {
             TitleLabel.ShadowOffset = shadow;
-            TitleLabel.ShadowColor = _shadowColor.WithAlpha(1);
+            TitleLabel.ShadowColor = _shadowColor.WithAlpha(1f);
             TitleUnderline.PanelOverride = new StyleBoxFlat { BackgroundColor = Color.White };
             TitleLabel.SetFont(_prototype, _resourceCache, preset.TitleFont, ScaleFont(preset.TitleFontSize, titleScale));
             TitleUnderline.MinHeight = MathF.Max(1, 2 * titleScale);
@@ -126,7 +132,7 @@ public sealed partial class RMCAnnouncementCard : Control, IRMCAnnouncementView
         var bodySize = ScaleFont(preset.FontSize, bodyScale);
         var font = RMCAnnouncementText.GetFont(_prototype, _resourceCache, preset.Font, bodySize);
         var maxWidth = preset.MaxWidth * scale;
-        _lines.AddRange(RMCAnnouncementText.WrapLines(_text, font, bodySize, maxWidth - shadow));
+        _lines.AddRange(RMCAnnouncementText.WrapLines(_text, font, bodySize, maxWidth - RMCAnnouncementTextLabel.GetReservedWidth(_outlined, shadow, bodySize)));
         foreach (var _ in _lines)
         {
             var line = new RMCAnnouncementTextLabel
@@ -135,6 +141,7 @@ public sealed partial class RMCAnnouncementCard : Control, IRMCAnnouncementView
                 MaxWidth = maxWidth,
                 ShadowOffset = shadow,
                 ShadowColor = _shadowColor,
+                Outlined = _outlined,
             };
 
             line.SetFont(_prototype, _resourceCache, preset.Font, bodySize);

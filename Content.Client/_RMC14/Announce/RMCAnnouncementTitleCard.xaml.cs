@@ -34,7 +34,7 @@ public sealed partial class RMCAnnouncementTitleCard : BoxContainer, IRMCAnnounc
         var bodyScale = scale * (settings.BodyScale ?? 1) * RMCAnnouncementText.GetLengthScale(display.Preset, display.Text.Length);
         var preset = display.Preset;
         var shadow = MathF.Max(1, MathF.Round(scale));
-        var shadowColor = preset.ShadowColor ?? RMCAnnouncementTextLabel.DefaultShadowColor;
+        var shadowColor = settings.OutlineColor ?? preset.ShadowColor ?? RMCAnnouncementTextLabel.DefaultShadowColor;
 
         _text = display.Text;
         _textColor = settings.TextColor ?? preset.TextColor ?? display.Accent;
@@ -42,6 +42,8 @@ public sealed partial class RMCAnnouncementTitleCard : BoxContainer, IRMCAnnounc
 
         BodyLabel.Modulate = Color.White;
         TitleLabel.Modulate = Color.White;
+        BodyLabel.Outlined = settings.TextOutline ?? true;
+        TitleLabel.Outlined = settings.TextOutline ?? true;
         BodyLabel.ShadowOffset = shadow;
         BodyLabel.ShadowColor = shadowColor;
         TitleLabel.ShadowColor = shadowColor;
