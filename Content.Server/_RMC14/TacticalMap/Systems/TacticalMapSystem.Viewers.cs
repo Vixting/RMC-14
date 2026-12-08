@@ -532,7 +532,11 @@ public sealed partial class TacticalMapSystem
             if (text.Length > LabelMaxLength)
                 text = text.Substring(0, LabelMaxLength);
 
-            result[position] = new TacticalMapLabelData(text, label.Color.WithAlpha(1f));
+            var size = float.IsFinite(label.Size) && label.Size > 0f
+                ? Math.Clamp(label.Size, TacticalMapLabelData.MinSize, TacticalMapLabelData.MaxSize)
+                : TacticalMapLabelData.DefaultSize;
+
+            result[position] = new TacticalMapLabelData(text, label.Color.WithAlpha(1f), size);
         }
 
         return result;

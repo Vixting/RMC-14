@@ -218,7 +218,7 @@ public sealed partial class TacticalMapControl
                 }
                 else
                 {
-                    draft.SetLabel(tile, new TacticalMapLabelData(text, existing?.Color ?? DrawColor));
+                    draft.SetLabel(tile, new TacticalMapLabelData(text, existing?.Color ?? DrawColor, existing?.Size ?? DrawThickness));
                 }
 
                 NotifyDraftChanged();

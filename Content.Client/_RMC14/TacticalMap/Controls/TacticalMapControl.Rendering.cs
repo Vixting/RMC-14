@@ -468,14 +468,13 @@ public sealed partial class TacticalMapControl
 
         var showArea = LabelMode is TacticalMapLabelMode.All or TacticalMapLabelMode.Area;
         var showTactical = LabelMode is TacticalMapLabelMode.All or TacticalMapLabelMode.Tactical;
-        var overlay = GetOverlayScale();
-        var font = GetLabelFont(overlay);
+        var fontSize = GetLabelFontSize(GetOverlayScale());
 
         if (showArea)
         {
             foreach (var (tile, text) in _areaLabels)
             {
-                DrawLabel(handle, font, text, GetLabelAnchor(tile, false), AreaLabelColor);
+                DrawLabel(handle, fontSize, text, GetLabelAnchor(tile, false), AreaLabelColor);
             }
         }
 
@@ -489,7 +488,7 @@ public sealed partial class TacticalMapControl
                 continue;
 
             var stacked = showArea && _areaLabels.ContainsKey(tile);
-            DrawLabel(handle, font, label.Text, GetLabelAnchor(tile, stacked), GetLabelColor(label));
+            DrawLabel(handle, fontSize * label.SizeScale, label.Text, GetLabelAnchor(tile, stacked, label.SizeScale), GetLabelColor(label));
         }
     }
 
@@ -517,13 +516,13 @@ public sealed partial class TacticalMapControl
         }
     }
 
-    private Vector2 GetLabelAnchor(Vector2i tile, bool stacked)
+    private Vector2 GetLabelAnchor(Vector2i tile, bool stacked, float sizeScale = 1f)
     {
         var overlay = GetOverlayScale();
         var anchor = IndicesToPixelCenter(tile);
         anchor.Y -= LabelYOffset * overlay;
         if (stacked)
-            anchor.Y += LabelStackOffset * overlay;
+            anchor.Y += LabelStackOffset * overlay * (1f + sizeScale) / 2f;
 
         return anchor;
     }
@@ -533,17 +532,18 @@ public sealed partial class TacticalMapControl
         return label.Color.A <= 0f ? Color.White : label.Color;
     }
 
-    public void DrawDraggedLabel(DrawingHandleScreen handle, string text, Vector2 pixel, Color color)
+    public void DrawDraggedLabel(DrawingHandleScreen handle, string text, Vector2 pixel, Color color, float sizeScale)
     {
-        DrawLabel(handle, GetLabelFont(GetOverlayScale()), text, pixel, color);
+        DrawLabel(handle, GetLabelFontSize(GetOverlayScale()) * sizeScale, text, pixel, color);
     }
 
-    private void DrawLabel(DrawingHandleScreen handle, Font font, string text, Vector2 center, Color color)
+    private void DrawLabel(DrawingHandleScreen handle, float fontSize, string text, Vector2 center, Color color)
     {
+        var pointSize = Math.Max(1, (int) MathF.Round(fontSize));
+        var font = GetLabelFont(pointSize);
         var size = handle.GetDimensions(font, text, 1f);
         var position = (center - size / 2f).Rounded();
-        var fontSize = (int) MathF.Round(GetLabelFontSize(GetOverlayScale()));
-        var thickness = RMCAnnouncementTextLabel.GetOutlineThickness(1, fontSize);
+        var thickness = RMCAnnouncementTextLabel.GetOutlineThickness(1, pointSize);
         var outlineColor = GetLabelOutlineColor(color);
         var outline = new TextOutline(thickness, outlineColor.WithAlpha(outlineColor.A * color.A));
         handle.DrawString(font, position, text, 1f, color, outline);
@@ -555,9 +555,8 @@ public sealed partial class TacticalMapControl
         return luminance < LabelDarkTextLuminance ? LabelDarkTextOutlineColor : LabelOutlineColor;
     }
 
-    private Font GetLabelFont(float overlay)
+    private Font GetLabelFont(int size)
     {
-        var size = Math.Max(1, (int) MathF.Round(GetLabelFontSize(overlay)));
         if (_labelFonts.TryGetValue(size, out var font))
             return font;
 
@@ -586,11 +585,12 @@ public sealed partial class TacticalMapControl
             if (string.IsNullOrWhiteSpace(label.Text))
                 continue;
 
-            var anchor = GetLabelAnchor(position, showArea && _areaLabels.ContainsKey(position));
+            var anchor = GetLabelAnchor(position, showArea && _areaLabels.ContainsKey(position), label.SizeScale);
 
             // rough size from the character count, no font measuring needed
-            var halfWidth = label.Text.Length * fontSize * 0.3f + padding;
-            var halfHeight = fontSize * 0.5f + padding;
+            var labelSize = fontSize * label.SizeScale;
+            var halfWidth = label.Text.Length * labelSize * 0.3f + padding;
+            var halfHeight = labelSize * 0.5f + padding;
             if (MathF.Abs(pixel.X - anchor.X) <= halfWidth && MathF.Abs(pixel.Y - anchor.Y) <= halfHeight)
             {
                 tile = position;
@@ -756,7 +756,7 @@ public sealed partial class TacticalMapControl
             return;
 
         var anchor = IndicesToPixelCenter(indices) - new Vector2(0f, GetBlipSize() * 1.5f);
-        DrawLabel(handle, GetLabelFont(GetOverlayScale()), text, anchor, Color.White);
+        DrawLabel(handle, GetLabelFontSize(GetOverlayScale()), text, anchor, Color.White);
     }
 
     private void DrawBlipTooltip(DrawingHandleScreen handle, TimeSpan time)

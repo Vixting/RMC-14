@@ -482,6 +482,6 @@ public sealed class TacticalMapLabelTool : TacticalMapTool
     public override void DrawPreview(TacticalMapControl map, DrawingHandleScreen handle)
     {
         if (DraggingLabel is { } tile && map.Draft != null && map.Draft.Labels.TryGetValue(tile, out var label))
-            map.DrawDraggedLabel(handle, label.Text, _pixel, label.Color.A <= 0f ? Color.White : label.Color);
+            map.DrawDraggedLabel(handle, label.Text, _pixel, label.Color.A <= 0f ? Color.White : label.Color, label.SizeScale);
     }
 }
