@@ -711,7 +711,7 @@ public sealed partial class RMCCVars : CVars
         CVarDef.Create("rmc.ghosts_can_boo", false, CVar.SERVER | CVar.SERVERONLY);
 
     public static readonly CVarDef<bool> RMCPostDeathChatMute =
-        CVarDef.Create("rmc.post_death_chat_mute", true, CVar.SERVER | CVar.REPLICATED);
+        CVarDef.Create("rmc.post_death_chat_mute", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     public static readonly CVarDef<int> RMCPostDeathChatMuteTimeSeconds =
         CVarDef.Create("rmc.post_death_chat_mute_time_seconds", 10, CVar.SERVER | CVar.SERVERONLY);
@@ -753,7 +753,10 @@ public sealed partial class RMCCVars : CVars
         CVarDef.Create("rmc.larva_queue_offer_timeout_seconds", 15, CVar.REPLICATED | CVar.SERVER);
 
     public static readonly CVarDef<bool> RMCLarvaQueueVictimPriorityEnabled =
-        CVarDef.Create("rmc.larva_queue_victim_priority_enabled", false, CVar.CLIENT | CVar.REPLICATED | CVar.ARCHIVE);
+        CVarDef.Create("rmc.larva_queue_victim_priority_enabled", true, CVar.CLIENT | CVar.REPLICATED | CVar.ARCHIVE);
+
+    public static readonly CVarDef<bool> RMCUnrestOnMove =
+        CVarDef.Create("rmc.unrest_on_move", true, CVar.CLIENT | CVar.REPLICATED | CVar.ARCHIVE);
 
     public static readonly CVarDef<string> RMCChemMasterPresets =
         CVarDef.Create("rmc.chemmaster_presets", "", CVar.CLIENT | CVar.ARCHIVE);
@@ -775,9 +778,6 @@ public sealed partial class RMCCVars : CVars
 
     public static readonly CVarDef<float> RMCWeedSpreadMaxProcessTimeMilliseconds =
         CVarDef.Create("rmc.weed_spread_max_process_time_milliseconds", 1f, CVar.REPLICATED | CVar.SERVER);
-
-    public static readonly CVarDef<float> RMCDoAfterCancelMaxProcessTimeMilliseconds =
-        CVarDef.Create("rmc.do_after_cancel_max_process_time_milliseconds", 1f, CVar.REPLICATED | CVar.SERVER);
 
     public static readonly CVarDef<bool> RMCGMRequestEnabled =
         CVarDef.Create("rmc.gm_request_enabled", false, CVar.REPLICATED | CVar.SERVER);

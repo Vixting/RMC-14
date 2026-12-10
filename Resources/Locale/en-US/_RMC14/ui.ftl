@@ -113,6 +113,7 @@ rmc-ui-hive-leader-tackle-xenos = Tackle other xenos as hive leader.
 rmc-ui-show-new-player-icons = Show new player icons as mentor or department head roles
 rmc-ui-storage-save-layout = Save item layout
 rmc-ui-larva-queue-victim-priority = Get priority to burst your own larva when nested
+rmc-ui-unrest-on-move = Automatically unrest as xeno when you try to move
 rmc-ui-xeno-night-vision-default = Xeno night vision default
 rmc-ui-xeno-night-vision-default-off = Off
 rmc-ui-xeno-night-vision-default-half = Half light
