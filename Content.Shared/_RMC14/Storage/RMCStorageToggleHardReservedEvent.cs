@@ -1,3 +1,4 @@
+using Content.Shared.Storage;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._RMC14.Storage;
@@ -6,11 +7,11 @@ namespace Content.Shared._RMC14.Storage;
 public sealed class RMCStorageToggleHardReservedEvent : EntityEventArgs
 {
     public readonly NetEntity Storage;
-    public readonly NetEntity Item;
+    public readonly ItemStorageLocation Location;
 
-    public RMCStorageToggleHardReservedEvent(NetEntity storage, NetEntity item)
+    public RMCStorageToggleHardReservedEvent(NetEntity storage, ItemStorageLocation location)
     {
         Storage = storage;
-        Item = item;
+        Location = location;
     }
 }

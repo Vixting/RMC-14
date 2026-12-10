@@ -10,10 +10,10 @@ using Robust.Client.UserInterface.CustomControls;
 
 namespace Content.Client.UserInterface.Systems.Storage.Controls;
 
-// RMC
+// RMC14
 // public sealed class ItemGridPiece : Control, IEntityControl
 public sealed partial class ItemGridPiece : Control, IEntityControl
-// RMC
+// RMC14
 {
     private readonly IEntityManager _entityManager;
     private readonly StorageUIController _storageController;
@@ -52,10 +52,10 @@ public sealed partial class ItemGridPiece : Control, IEntityControl
     private Texture? _markedSecondTexture;
     #endregion
 
-    // RMC
+    // RMC14
     // public ItemGridPiece(Entity<ItemComponent> entity, ItemStorageLocation location,  IEntityManager entityManager)
     public ItemGridPiece(Entity<ItemComponent> entity, ItemStorageLocation location,  IEntityManager entityManager, Entity<StorageComponent>? ghostStorage = null)
-    // RMC
+    // RMC14
     {
         IoCManager.InjectDependencies(this);
 
@@ -68,11 +68,11 @@ public sealed partial class ItemGridPiece : Control, IEntityControl
         Visible = true;
         MouseFilter = MouseFilterMode.Stop;
 
-        // RMC
+        // RMC14
         _ghostStorage = ghostStorage;
         if (_ghostStorage != null)
             MouseFilter = MouseFilterMode.Pass;
-        // RMC
+        // RMC14
 
         TooltipSupplier = SupplyTooltip;
 
@@ -124,7 +124,7 @@ public sealed partial class ItemGridPiece : Control, IEntityControl
             return;
         }
 
-        // RMC
+        // RMC14
         // var containerSystem = _entityManager.System<ContainerSystem>();
         // if (!containerSystem.TryGetContainingContainer((Entity, null), out var container) ||
         //     !_entityManager.TryGetComponent(container.Owner, out StorageComponent? storageComp))
@@ -137,16 +137,16 @@ public sealed partial class ItemGridPiece : Control, IEntityControl
             return;
 
         var adjustedShape = _entityManager.System<ItemSystem>().GetAdjustedItemShape((storage.Owner, storage.Comp), (Entity, itemComponent), Location.Rotation, Vector2i.Zero);
-        // RMC
+        // RMC14
         var boundingGrid = adjustedShape.GetBoundingBox();
         var size = _centerTexture!.Size * 2 * UIScale;
 
         var hovering = !_storageController.IsDragging && UserInterfaceManager.CurrentlyHovered == this;
         //yeah, this coloring is kinda hardcoded. deal with it. B)
         Color? colorModulate = hovering  ? null : Color.FromHex("#a8a8a8");
-        // RMC
+        // RMC14
         colorModulate = GetGhostModulate() ?? colorModulate;
-        // RMC
+        // RMC14
 
         var marked = Marked != null;
         Vector2i? maybeMarkedPos = null;
@@ -217,27 +217,27 @@ public sealed partial class ItemGridPiece : Control, IEntityControl
 
             handle.SetTransform(pos, iconRotation);
             var box = new UIBox2(root, root + sprite.Size * scale);
-            // RMC
+            // RMC14
             // handle.DrawTextureRect(sprite, box);
             handle.DrawTextureRect(sprite, box, GetGhostModulate());
-            // RMC
+            // RMC14
             handle.SetTransform(GlobalPixelPosition, Angle.Zero);
         }
         else
         {
             _entityManager.System<SpriteSystem>().ForceUpdate(Entity);
-            // RMC
+            // RMC14
             var originalSpriteColor = TintGhostSprite();
-            // RMC
+            // RMC14
             handle.DrawEntity(Entity,
                 PixelPosition + iconPosition,
                 Vector2.One * 2 * UIScale,
                 Angle.Zero,
                 eyeRotation: iconRotation,
                 overrideDirection: Direction.South);
-            // RMC
+            // RMC14
             RestoreGhostSprite(originalSpriteColor);
-            // RMC
+            // RMC14
         }
 
         if (maybeMarkedPos is {} markedPos)
@@ -255,13 +255,13 @@ public sealed partial class ItemGridPiece : Control, IEntityControl
             }
         }
 
-        // RMC
+        // RMC14
         // _entityManager.System<RMCIconLabelSystem>().DrawStorage(Entity, UIScale, iconPosition, handle);
         if (_ghostStorage == null)
             _entityManager.System<RMCIconLabelSystem>().DrawStorage(Entity, UIScale, iconPosition, handle);
         else
             DrawGhostOutline(handle, size, boundingGrid);
-        // RMC
+        // RMC14
     }
 
     protected override bool HasPoint(Vector2 point)

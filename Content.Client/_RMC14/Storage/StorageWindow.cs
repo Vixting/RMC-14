@@ -1,4 +1,5 @@
 ﻿using System.Numerics;
+using Content.Client._RMC14.Storage;
 using Content.Client.Hands.Systems;
 using Content.Client.Resources;
 using Content.Client.Storage.Systems;
@@ -26,8 +27,7 @@ public sealed partial class StorageWindow
         (default, Array.Empty<EntityUid>(), new Dictionary<EntityUid, ItemStorageLocation>());
 
     // faded placeholders shown at slots reserved for items currently held/taken out
-    private readonly Dictionary<EntityUid, ItemGridPiece> _ghostPieces = new();
-    private readonly List<EntityUid> _ghostsToRemove = new();
+    private readonly List<Control> _ghostPieces = new();
 
     private PanelContainer? WrapBorders(Control control, int? fixedSizeX, int x, int right)
     {
@@ -109,108 +109,104 @@ public sealed partial class StorageWindow
 
     private void UpdateReservedGhosts(StorageComponent storageComp, Box2i boundingGrid, Vector2 size)
     {
-        var reserved = _entity.GetComponentOrNull<RMCStorageReservedSlotsComponent>(StorageEntity);
-        var storageSystem = _entity.System<StorageSystem>();
-
-        _ghostsToRemove.Clear();
-
-        foreach (var (item, control) in _ghostPieces)
+        foreach (var ghost in _ghostPieces)
         {
-            if (reserved != null &&
-                StorageEntity is { } se &&
-                !storageComp.StoredItems.ContainsKey(item) &&
-                reserved.Reserved.TryGetValue(item, out var stillLoc) &&
-                _entity.EntityExists(item) &&
-                _entity.TryGetComponent<ItemComponent>(item, out var stillItemComp) &&
-                storageSystem.ItemFitsInGridLocation((item, stillItemComp), (se, storageComp), stillLoc))
-            {
-                control.GhostHardReserved = reserved.HardReserved.Contains(item);
-
-                if (control.Location.Equals(stillLoc))
-                    continue;
-
-                var index = stillLoc.Position.X + stillLoc.Position.Y * (boundingGrid.Width + 1);
-                if (index >= 0 && index < _controlGrid.Count)
-                {
-                    control.Location = stillLoc;
-                    control.Orphan();
-                    _controlGrid[index].AddChild(control);
-                    continue;
-                }
-            }
-
-            _ghostsToRemove.Add(item);
+            ghost.Orphan();
         }
 
-        foreach (var item in _ghostsToRemove)
-        {
-            _ghostPieces.Remove(item, out var control);
-            control?.Orphan();
-        }
+        _ghostPieces.Clear();
 
-        if (reserved == null || StorageEntity is not { } storageEntity)
+        if (StorageEntity is not { } storageEntity ||
+            !_entity.TryGetComponent(storageEntity, out RMCStorageReservedSlotsComponent? reserved))
+        {
             return;
+        }
 
-        foreach (var (item, loc) in reserved.Reserved)
+        var storageSystem = _entity.System<StorageSystem>();
+        foreach (var slot in reserved.Slots)
         {
-            if (_ghostPieces.ContainsKey(item))
-                continue;
-
-            if (storageComp.StoredItems.ContainsKey(item))
-                continue;
-
-            if (!_entity.EntityExists(item) || !_entity.TryGetComponent<ItemComponent>(item, out var itemComp))
-                continue;
-
-            if (!storageSystem.ItemFitsInGridLocation((item, itemComp), (storageEntity, storageComp), loc))
-                continue;
-
-            var controlIndex = loc.Position.X + loc.Position.Y * (boundingGrid.Width + 1);
+            var controlIndex = slot.Location.Position.X + slot.Location.Position.Y * (boundingGrid.Width + 1);
             if (controlIndex < 0 || controlIndex >= _controlGrid.Count)
                 continue;
 
-            var ghostPiece = new ItemGridPiece((item, itemComp), loc, _entity, (storageEntity, storageComp))
+            if (!IsSlotFree(storageSystem, (storageEntity, storageComp), slot))
+                continue;
+
+            var boundItem = GetBoundItem(reserved, slot.Location);
+            if (boundItem != null && storageComp.StoredItems.ContainsKey(boundItem.Value))
+                continue;
+
+            Control ghost;
+            if (boundItem is { } item && _entity.TryGetComponent(item, out ItemComponent? itemComp))
             {
-                MinSize = size,
-                GhostHardReserved = reserved.HardReserved.Contains(item),
-            };
-
-            var ghostItem = item;
-            var ghostItemName = _entity.GetComponent<MetaDataComponent>(item).EntityName;
-            ghostPiece.OnPiecePressed += (args, _) =>
+                var ghostPiece = new ItemGridPiece((item, itemComp), slot.Location, _entity, (storageEntity, storageComp))
+                {
+                    MinSize = size,
+                    GhostHardReserved = slot.Hard,
+                };
+                ghostPiece.OnPiecePressed += (args, _) => OnReservedSlotPressed(args, storageEntity, slot);
+                ghost = ghostPiece;
+            }
+            else
             {
-                if (args.Function == ContentKeyFunctions.RotateStoredItem)
-                {
-                    args.Handle();
-                    _entity.RaisePredictiveEvent(new RMCStorageToggleHardReservedEvent(
-                        _entity.GetNetEntity(storageEntity),
-                        _entity.GetNetEntity(ghostItem)));
-                    return;
-                }
+                var slotControl = new RMCReservedSlotControl(slot, size);
+                slotControl.OnPressed += args => OnReservedSlotPressed(args, storageEntity, slot);
+                ghost = slotControl;
+            }
 
-                if (args.Function != ContentKeyFunctions.MoveStoredItem)
-                    return;
-
-                var handEntity = _entity.System<HandsSystem>().GetActiveHandEntity();
-                var handMatches = handEntity == ghostItem ||
-                    (handEntity is { } held &&
-                     _entity.TryGetComponent<MetaDataComponent>(held, out var heldMeta) &&
-                     heldMeta.EntityName == ghostItemName);
-
-                if (handMatches)
-                {
-                    return;
-                }
-
-                args.Handle();
-
-                _entity.RaisePredictiveEvent(new RMCStorageClearReservedSlotEvent(
-                    _entity.GetNetEntity(storageEntity),
-                    _entity.GetNetEntity(ghostItem)));
-            };
-
-            _controlGrid[controlIndex].AddChild(ghostPiece);
-            _ghostPieces[item] = ghostPiece;
+            _controlGrid[controlIndex].AddChild(ghost);
+            _ghostPieces.Add(ghost);
         }
+    }
+
+    private bool IsSlotFree(StorageSystem storageSystem, Entity<StorageComponent?> storage, RMCStorageReservedSlot slot)
+    {
+        foreach (var box in slot.Shape)
+        {
+            for (var y = box.Bottom; y <= box.Top; y++)
+            {
+                for (var x = box.Left; x <= box.Right; x++)
+                {
+                    if (!storageSystem.IsGridSpaceEmpty(EntityUid.Invalid, storage, (x, y)))
+                        return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private EntityUid? GetBoundItem(RMCStorageReservedSlotsComponent reserved, ItemStorageLocation location)
+    {
+        foreach (var (item, itemLocation) in reserved.Bound)
+        {
+            if (itemLocation == location && _entity.EntityExists(item))
+                return item;
+        }
+
+        return null;
+    }
+
+    private void OnReservedSlotPressed(GUIBoundKeyEventArgs args, EntityUid storage, RMCStorageReservedSlot slot)
+    {
+        if (args.Function == ContentKeyFunctions.RotateStoredItem)
+        {
+            args.Handle();
+            _entity.RaisePredictiveEvent(new RMCStorageToggleHardReservedEvent(_entity.GetNetEntity(storage), slot.Location));
+            return;
+        }
+
+        if (args.Function != ContentKeyFunctions.MoveStoredItem)
+            return;
+
+        if (_entity.System<HandsSystem>().GetActiveHandEntity() is { } held &&
+            _entity.TryGetComponent(held, out MetaDataComponent? heldMeta) &&
+            heldMeta.EntityName == slot.Name)
+        {
+            return;
+        }
+
+        args.Handle();
+        _entity.RaisePredictiveEvent(new RMCStorageClearReservedSlotEvent(_entity.GetNetEntity(storage), slot.Location));
     }
 }

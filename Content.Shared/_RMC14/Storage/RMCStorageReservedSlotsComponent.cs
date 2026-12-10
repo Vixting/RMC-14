@@ -1,5 +1,6 @@
 using Content.Shared.Storage;
 using Robust.Shared.GameStates;
+using Robust.Shared.Serialization;
 
 namespace Content.Shared._RMC14.Storage;
 
@@ -8,8 +9,16 @@ namespace Content.Shared._RMC14.Storage;
 public sealed partial class RMCStorageReservedSlotsComponent : Component
 {
     [DataField, AutoNetworkedField]
-    public Dictionary<EntityUid, ItemStorageLocation> Reserved = new();
+    public List<RMCStorageReservedSlot> Slots = new();
 
     [DataField, AutoNetworkedField]
-    public HashSet<EntityUid> HardReserved = new();
+    public Dictionary<EntityUid, ItemStorageLocation> Bound = new();
 }
+
+[DataRecord, Serializable, NetSerializable]
+public record struct RMCStorageReservedSlot(
+    ItemStorageLocation Location,
+    string Name,
+    List<Box2i> Shape,
+    bool Hard
+);

@@ -170,11 +170,6 @@ public abstract partial class SharedStorageSystem : EntitySystem
         SubscribeAllEvent<StorageInsertItemIntoLocationEvent>(OnInsertItemIntoLocation);
         SubscribeAllEvent<StorageSaveItemLocationEvent>(OnSaveItemLocation);
 
-        // RMC
-        SubscribeAllEvent<RMCStorageSaveLayoutEvent>(OnRMCSaveLayout);
-        SubscribeAllEvent<RMCStorageClearReservedSlotEvent>(OnRMCClearReservedSlot);
-        SubscribeAllEvent<RMCStorageToggleHardReservedEvent>(OnRMCToggleHardReserved);
-
         SubscribeLocalEvent<ItemSizeChangedEvent>(OnItemSizeChanged);
 
         CommandBinds.Builder
@@ -838,38 +833,6 @@ public abstract partial class SharedStorageSystem : EntitySystem
         SaveItemLocation(storage!, item.Owner);
     }
 
-    // RMC start
-    private void OnRMCSaveLayout(RMCStorageSaveLayoutEvent msg, EntitySessionEventArgs args)
-    {
-        if (!ValidateInput(args, msg.Storage, out _, out var storage))
-            return;
-
-        RMCStorage.SaveLayout(storage, msg.Hard);
-    }
-
-    private void OnRMCClearReservedSlot(RMCStorageClearReservedSlotEvent msg, EntitySessionEventArgs args)
-    {
-        if (!ValidateInput(args, msg.Storage, out _, out var storage))
-            return;
-
-        if (!TryGetEntity(msg.Item, out var item))
-            return;
-
-        RMCStorage.ClearReservedSlot(storage, item.Value);
-    }
-
-    private void OnRMCToggleHardReserved(RMCStorageToggleHardReservedEvent msg, EntitySessionEventArgs args)
-    {
-        if (!ValidateInput(args, msg.Storage, out _, out var storage))
-            return;
-
-        if (!TryGetEntity(msg.Item, out var item))
-            return;
-
-        RMCStorage.ToggleHardReserved(storage, item.Value);
-    }
-    // RMC end
-
     private void OnBoundUIOpen(Entity<StorageComponent> ent, ref BoundUIOpenedEvent args)
     {
         UpdateAppearance((ent.Owner, ent.Comp, null));
@@ -956,37 +919,9 @@ public abstract partial class SharedStorageSystem : EntitySystem
         UpdateAppearance((entity, entity.Comp, null));
         UpdateUI((entity, entity.Comp));
 
-        // RMC move compact to own
-        CompactStorage(entity);
-    }
-
-    // RMC made own meth
-    public void CompactStorage(Entity<StorageComponent> entity)
-    {
-        // RMC
-        var items = new List<(EntityUid Id, ItemStorageLocation Location)>();
-        foreach (var (item, location) in entity.Comp.StoredItems)
-        {
-            items.Add((item, location));
-        }
-
-        items.Sort(static (a, b) =>
-        {
-            var x = a.Location.Position.Y.CompareTo(b.Location.Position.Y);
-            if (x != 0)
-                return x;
-
-            return a.Location.Position.X.CompareTo(b.Location.Position.X);
-        });
-
-        foreach (var (item, location) in items)
-        {
-            if (CMInventoryExtensions.TryGetFirst(entity, item, out var newLocation) &&
-                location != newLocation)
-            {
-                TrySetItemStorageLocation(item, (entity, entity), newLocation);
-            }
-        }
+        // RMC14
+        RMCStorage.CompactStorage(entity);
+        // RMC14
     }
 
     private void OnInsertAttempt(EntityUid uid, StorageComponent component, ContainerIsInsertingAttemptEvent args)
@@ -1402,6 +1337,7 @@ public abstract partial class SharedStorageSystem : EntitySystem
         // RMC14 - if the item has a reserved slot from being taken out of this storage, use that
         if (RMCStorage.TryGetReservedLocation(storageEnt, itemEnt, out storageLocation))
             return true;
+        // RMC14
 
         // if the item has an available saved location, use that
         if (FindSavedLocation(storageEnt, itemEnt, out storageLocation))
@@ -1992,7 +1928,10 @@ public abstract partial class SharedStorageSystem : EntitySystem
     public abstract void PlayPickupAnimation(EntityUid uid, EntityCoordinates initialCoordinates,
         EntityCoordinates finalCoordinates, Angle initialRotation, EntityUid? user = null);
 
-    private bool ValidateInput(
+    // RMC14
+    // private bool ValidateInput(
+    public bool ValidateInput(
+    // RMC14
         EntitySessionEventArgs args,
         NetEntity netStorage,
         out Entity<HandsComponent> player,

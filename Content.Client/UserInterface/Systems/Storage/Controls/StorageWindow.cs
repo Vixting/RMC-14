@@ -238,10 +238,10 @@ public sealed partial class StorageWindow : BaseWindow
         #region Sidebar
         _sidebar.Children.Clear();
         var rows = boundingGrid.Height + 1;
-        // RMC - strange thing with an additonal panel being present. idk if this is the correct way to handle this but it works
+        // RMC14 - strange thing with an additonal panel being present. idk if this is the correct way to handle this but it works
         var isNested = IsNestedStorage();
         rows = Math.Max(rows, isNested ? 3 : 2);
-        // RMC
+        // RMC14
         _sidebar.Rows = rows;
 
         var exitButton = new TextureButton
@@ -287,16 +287,16 @@ public sealed partial class StorageWindow : BaseWindow
         };
 
         _sidebar.AddChild(exitContainer);
-        // RMC
+        // RMC14
         // var offset = 2;
         _sidebar.AddChild(CreateSaveLayoutContainer(rows));
         var offset = isNested ? 3 : 2;
-        // RMC
+        // RMC14
 
-        // RMC
+        // RMC14
         // if (_entity.System<StorageSystem>().NestedStorage && rows > 0)
         if (isNested)
-        // RMC
+        // RMC14
         {
             _backButton = new TextureButton
             {
@@ -330,10 +330,10 @@ public sealed partial class StorageWindow : BaseWindow
                 {
                     new TextureRect
                     {
-                        // RMC
+                        // RMC14
                         // Texture = rows > 2 ? _sidebarMiddleTexture : _sidebarBottomTexture,
                         Texture = rows > 3 ? _sidebarMiddleTexture : _sidebarBottomTexture,
-                        // RMC
+                        // RMC14
                         TextureScale = new Vector2(2, 2),
                         Children =
                         {
@@ -450,16 +450,16 @@ public sealed partial class StorageWindow : BaseWindow
             _lastUpdate.Stored.Count == storageComp.StoredItems.Count &&
             _lastUpdate.Stored.All(kvp => storageComp.StoredItems.TryGetValue(kvp.Key, out var v) && kvp.Value == v))
         {
-            // RMC
+            // RMC14
             UpdateReservedGhosts(storageComp, boundingGrid, size);
-            // RMC
+            // RMC14
             return;
         }
 
-        // RMC
+        // RMC14
         // _lastUpdate = (boundingGrid, containedEntities, storageComp.StoredItems);
         _lastUpdate = (boundingGrid, containedEntities, new Dictionary<EntityUid, ItemStorageLocation>(storageComp.StoredItems));
-        // RMC
+        // RMC14
 
         _contained.Clear();
         _contained.AddRange(storageComp.Container.ContainedEntities.Reverse());
@@ -553,9 +553,9 @@ public sealed partial class StorageWindow : BaseWindow
             }
         }
 
-        // RMC
+        // RMC14
         UpdateReservedGhosts(storageComp, boundingGrid, size);
-        // RMC
+        // RMC14
     }
 
     private ItemGridPieceMarks? IsMarked(EntityUid uid)
