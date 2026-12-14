@@ -14,7 +14,7 @@ public sealed partial class FadeOutOfRangeUIComponent : Component
     public float InteractRange = SharedInteractionSystem.InteractionRange;
 
     [DataField]
-    public float CloseRange = 10;
+    public float CloseRange;
 
     [DataField]
     public float FadedOpacity = 0.4f;
