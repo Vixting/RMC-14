@@ -39,6 +39,7 @@ using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 using System.ComponentModel;
@@ -138,6 +139,7 @@ public sealed partial class RMCStorageSystem : EntitySystem
         SubscribeAllEvent<RMCStorageSaveLayoutEvent>(OnSaveLayout);
         SubscribeAllEvent<RMCStorageClearReservedSlotEvent>(OnClearReservedSlot);
         SubscribeAllEvent<RMCStorageToggleHardReservedEvent>(OnToggleHardReserved);
+        SubscribeAllEvent<RMCStorageClearLayoutEvent>(OnClearLayout);
 
         Subs.BuiEvents<StorageCloseOnMoveComponent>(StorageUiKey.Key, subs =>
         {
@@ -982,6 +984,14 @@ public sealed partial class RMCStorageSystem : EntitySystem
         SaveLayout(storage, msg.Hard);
     }
 
+    private void OnClearLayout(RMCStorageClearLayoutEvent msg, EntitySessionEventArgs args)
+    {
+        if (!_storage.ValidateInput(args, msg.Storage, out _, out var storage))
+            return;
+
+        ClearLayout(storage);
+    }
+
     private void OnClearReservedSlot(RMCStorageClearReservedSlotEvent msg, EntitySessionEventArgs args)
     {
         if (!_storage.ValidateInput(args, msg.Storage, out _, out var storage))
@@ -1000,21 +1010,27 @@ public sealed partial class RMCStorageSystem : EntitySystem
 
     private void OnReservedSlotsInserted(Entity<RMCStorageReservedSlotsComponent> ent, ref EntInsertedIntoContainerMessage args)
     {
-        if (args.Container.ID != ContainerId)
-            return;
-
-        if (ent.Comp.Bound.ContainsKey(args.Entity) ||
+        if (args.Container.ID != ContainerId ||
             !_storageQuery.TryComp(ent, out var storage) ||
-            !storage.StoredItems.TryGetValue(args.Entity, out var location) ||
-            ent.Comp.Bound.ContainsValue(location) ||
-            !TryGetSlot(ent.Comp, location, out var slot) ||
-            slot.Value.Name != Name(args.Entity))
+            !storage.StoredItems.TryGetValue(args.Entity, out var location))
         {
             return;
         }
 
-        ent.Comp.Bound[args.Entity] = location;
-        EnsureComp<RMCStorageReservedItemComponent>(args.Entity).Storages.Add(ent);
+        if (ent.Comp.Bound.TryGetValue(args.Entity, out var boundLocation) && boundLocation == location)
+            return;
+
+        if (!TryGetSlot(ent.Comp, location, out var slot) || !SlotMatches(slot.Value, args.Entity))
+            return;
+
+        foreach (var (other, otherLocation) in ent.Comp.Bound)
+        {
+            if (otherLocation == location && storage.StoredItems.ContainsKey(other))
+                return;
+        }
+
+        UnbindLocation(ent, location);
+        BindItem(ent, args.Entity, location);
         Dirty(ent);
     }
 
@@ -1072,26 +1088,44 @@ public sealed partial class RMCStorageSystem : EntitySystem
     public void SaveLayout(Entity<StorageComponent> storage, bool hard = false)
     {
         var reserved = EnsureComp<RMCStorageReservedSlotsComponent>(storage);
-        foreach (var item in reserved.Bound.Keys)
+        for (var i = reserved.Slots.Count - 1; i >= 0; i--)
         {
-            UnmarkReservedItem(item, storage);
-        }
+            var slot = reserved.Slots[i];
+            if (!IsBoundItemStored(storage, reserved, slot.Location))
+                continue;
 
-        reserved.Slots.Clear();
-        reserved.Bound.Clear();
+            reserved.Slots.RemoveAt(i);
+            UnbindLocation((storage, reserved), slot.Location);
+        }
 
         foreach (var (item, location) in storage.Comp.StoredItems)
         {
             if (!_itemQuery.TryComp(item, out var itemComp))
                 continue;
 
-            var shape = new List<Box2i>(_item.GetAdjustedItemShape((storage, storage.Comp), (item, itemComp), location));
-            reserved.Slots.Add(new RMCStorageReservedSlot(location, Name(item), shape, hard));
-            reserved.Bound[item] = location;
-            EnsureComp<RMCStorageReservedItemComponent>(item).Storages.Add(storage);
+            var slot = CreateSlot(storage, (item, itemComp), location, hard);
+            RemoveOverlappingSlots((storage, reserved), slot.Shape);
+            reserved.Slots.Add(slot);
+            BindItem((storage, reserved), item, location);
         }
 
         Dirty(storage.Owner, reserved);
+        _storage.UpdateUI((storage.Owner, storage.Comp));
+    }
+
+    public void ClearLayout(Entity<StorageComponent> storage)
+    {
+        if (!TryComp(storage, out RMCStorageReservedSlotsComponent? reserved) ||
+            reserved.Slots.Count == 0 && reserved.Bound.Count == 0)
+        {
+            return;
+        }
+
+        UnbindAll((storage, reserved));
+        reserved.Slots.Clear();
+
+        Dirty(storage.Owner, reserved);
+        CompactStorage(storage);
         _storage.UpdateUI((storage.Owner, storage.Comp));
     }
 
@@ -1103,19 +1137,7 @@ public sealed partial class RMCStorageSystem : EntitySystem
             return;
         }
 
-        foreach (var (item, itemLocation) in reserved.Bound)
-        {
-            if (itemLocation == location)
-                _unboundItems.Add(item);
-        }
-
-        foreach (var item in _unboundItems)
-        {
-            reserved.Bound.Remove(item);
-            UnmarkReservedItem(item, storage);
-        }
-
-        _unboundItems.Clear();
+        UnbindLocation((storage, reserved), location);
 
         Dirty(storage.Owner, reserved);
         CompactStorage(storage);
@@ -1138,6 +1160,11 @@ public sealed partial class RMCStorageSystem : EntitySystem
         _storage.UpdateUI((storage.Owner, storage.Comp));
     }
 
+    public bool SlotMatches(RMCStorageReservedSlot slot, EntityUid item)
+    {
+        return slot.Name == Name(item);
+    }
+
     public bool TryGetReservedLocation(
         Entity<StorageComponent?> storage,
         Entity<ItemComponent?> item,
@@ -1149,17 +1176,19 @@ public sealed partial class RMCStorageSystem : EntitySystem
             return false;
 
         var hasOwn = reserved.Bound.TryGetValue(item.Owner, out var ownLocation);
-        if (hasOwn && _storage.ItemFitsInGridLocation(item, storage, ownLocation))
+        if (hasOwn &&
+            TryGetSlot(reserved, ownLocation, out var ownSlot) &&
+            SlotMatches(ownSlot.Value, item.Owner) &&
+            _storage.ItemFitsInGridLocation(item, storage, ownLocation))
         {
             location = ownLocation;
             return true;
         }
 
-        var itemName = Name(item.Owner);
         foreach (var slot in reserved.Slots)
         {
-            if (slot.Name != itemName ||
-                (hasOwn && slot.Location == ownLocation) ||
+            if ((hasOwn && slot.Location == ownLocation) ||
+                !SlotMatches(slot, item.Owner) ||
                 !_storage.ItemFitsInGridLocation(item, storage, slot.Location))
             {
                 continue;
@@ -1220,6 +1249,40 @@ public sealed partial class RMCStorageSystem : EntitySystem
         return location != null;
     }
 
+    public bool IsBlockedByHardReservation(Entity<StorageComponent?> storage, Entity<ItemComponent?> item)
+    {
+        if (!TryComp(storage, out RMCStorageReservedSlotsComponent? reserved) ||
+            !Resolve(storage, ref storage.Comp, false))
+        {
+            return false;
+        }
+
+        var hasHard = false;
+        foreach (var slot in reserved.Slots)
+        {
+            if (!slot.Hard)
+                continue;
+
+            hasHard = true;
+            break;
+        }
+
+        if (!hasHard)
+            return false;
+
+        var storageBounding = storage.Comp.Grid.GetBoundingBox();
+        for (var y = storageBounding.Bottom; y <= storageBounding.Top; y++)
+        {
+            for (var x = storageBounding.Left; x <= storageBounding.Right; x++)
+            {
+                if (_storage.ItemFitsInGridLocation(item, storage, new ItemStorageLocation(Angle.Zero, (x, y))))
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
     private void CollectReservedBoxes(EntityUid storage, EntityUid item)
     {
         _hardReservedBoxes.Clear();
@@ -1229,18 +1292,92 @@ public sealed partial class RMCStorageSystem : EntitySystem
             return;
 
         var hasOwn = reserved.Bound.TryGetValue(item, out var ownLocation);
-        var itemName = Name(item);
 
         foreach (var slot in reserved.Slots)
         {
-            if (hasOwn && slot.Location == ownLocation)
+            if (hasOwn && slot.Location == ownLocation && SlotMatches(slot, item))
                 continue;
 
             if (slot.Hard)
                 _hardReservedBoxes.AddRange(slot.Shape);
-            else if (slot.Name != itemName)
+            else if (!SlotMatches(slot, item))
                 _softReservedBoxes.AddRange(slot.Shape);
         }
+    }
+
+    private bool IsBoundItemStored(
+        Entity<StorageComponent> storage,
+        RMCStorageReservedSlotsComponent reserved,
+        ItemStorageLocation location)
+    {
+        foreach (var (item, itemLocation) in reserved.Bound)
+        {
+            if (itemLocation == location && storage.Comp.StoredItems.ContainsKey(item))
+                return true;
+        }
+
+        return false;
+    }
+
+    private RMCStorageReservedSlot CreateSlot(
+        Entity<StorageComponent> storage,
+        Entity<ItemComponent> item,
+        ItemStorageLocation location,
+        bool hard)
+    {
+        var meta = MetaData(item);
+        EntProtoId? prototype = null;
+        if (meta.EntityPrototype is { } proto)
+            prototype = proto.ID;
+
+        var shape = new List<Box2i>(_item.GetAdjustedItemShape((storage, storage.Comp), (item, item.Comp), location));
+        return new RMCStorageReservedSlot(location, meta.EntityName, prototype, shape, hard);
+    }
+
+    private void RemoveOverlappingSlots(Entity<RMCStorageReservedSlotsComponent> reserved, List<Box2i> shape)
+    {
+        for (var i = reserved.Comp.Slots.Count - 1; i >= 0; i--)
+        {
+            var slot = reserved.Comp.Slots[i];
+            if (!Overlaps(slot.Shape, Vector2i.Zero, shape))
+                continue;
+
+            reserved.Comp.Slots.RemoveAt(i);
+            UnbindLocation(reserved, slot.Location);
+        }
+    }
+
+    private void BindItem(Entity<RMCStorageReservedSlotsComponent> reserved, EntityUid item, ItemStorageLocation location)
+    {
+        reserved.Comp.Bound[item] = location;
+        EnsureComp<RMCStorageReservedItemComponent>(item).Storages.Add(reserved);
+    }
+
+    private void UnbindLocation(Entity<RMCStorageReservedSlotsComponent> reserved, ItemStorageLocation location)
+    {
+        foreach (var (item, itemLocation) in reserved.Comp.Bound)
+        {
+            if (itemLocation == location)
+                _unboundItems.Add(item);
+        }
+
+        foreach (var item in _unboundItems)
+        {
+            reserved.Comp.Bound.Remove(item);
+            UnmarkReservedItem(item, reserved);
+        }
+
+        _unboundItems.Clear();
+    }
+
+    private void UnbindAll(Entity<RMCStorageReservedSlotsComponent> reserved)
+    {
+        foreach (var item in reserved.Comp.Bound.Keys)
+        {
+            UnmarkReservedItem(item, reserved);
+        }
+
+        reserved.Comp.Bound.Clear();
     }
 
     private static bool Overlaps(IReadOnlyList<Box2i> shape, Vector2i offset, List<Box2i> boxes)

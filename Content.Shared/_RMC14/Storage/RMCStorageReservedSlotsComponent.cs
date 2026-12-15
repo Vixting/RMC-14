@@ -1,5 +1,6 @@
 using Content.Shared.Storage;
 using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._RMC14.Storage;
@@ -16,9 +17,10 @@ public sealed partial class RMCStorageReservedSlotsComponent : Component
 }
 
 [DataRecord, Serializable, NetSerializable]
-public record struct RMCStorageReservedSlot(
+public partial record struct RMCStorageReservedSlot(
     ItemStorageLocation Location,
     string Name,
+    EntProtoId? Prototype,
     List<Box2i> Shape,
     bool Hard
 );

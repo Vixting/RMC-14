@@ -261,6 +261,8 @@ public sealed partial class ItemGridPiece : Control, IEntityControl
             _entityManager.System<RMCIconLabelSystem>().DrawStorage(Entity, UIScale, iconPosition, handle);
         else
             DrawGhostOutline(handle, size, boundingGrid);
+
+        DrawReservedLock(handle, size, boundingGrid, storage.Owner);
         // RMC14
     }
 

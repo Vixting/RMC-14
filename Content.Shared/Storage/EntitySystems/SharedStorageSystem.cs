@@ -1086,7 +1086,12 @@ public abstract partial class SharedStorageSystem : EntitySystem
         {
             if (!TryGetAvailableGridSpace((uid, storageComp), (insertEnt, item), out _))
             {
-                reason = "comp-storage-insufficient-capacity";
+                // RMC14
+                // reason = "comp-storage-insufficient-capacity";
+                reason = RMCStorage.IsBlockedByHardReservation((uid, storageComp), (insertEnt, item))
+                    ? "The rest of the space in there is reserved!"
+                    : "comp-storage-insufficient-capacity";
+                // RMC14
                 return false;
             }
         }
